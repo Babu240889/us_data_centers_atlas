@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U.S. Data Center Atlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f3f1;--card:#fff;--line:#dedfda;--line2:#ececE8;--ink:#1d211f;--mute:#5b615d;--soft:#8a8f8b;--bar:#1e2320;--land:#e3e5e1;--stl:#fff;
+--pb:#f57c00;--dot:#3d6db5;--ban:#c8102e;--mor:#1f6fd1;--morx:#a8c8ee;--zon:#f2b200;
+--u25:#6a1fb5;--b25:#3a84c9;--b50:#1a9e8f;--o100:#e3a600;--zone:#9a9a9a;--prop:#f57c00;--link:#1a5fb4;color-scheme:light}
+:root[data-mode=dark]{--bg:#141816;--card:#1e2422;--line:#343b38;--line2:#2a302d;--ink:#eceeed;--mute:#b3b9b5;--soft:#8d948f;--bar:#0b0e0c;--land:#2d3431;--stl:#141816;--link:#7fb2ff;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:150px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--link)}
+.mono,.eyebrow,.kpi b,.meta,.tbl td.n,.stamp{font-family:"IBM Plex Mono",ui-monospace,monospace}
+header.top{position:sticky;top:0;z-index:30;background:var(--bar);color:#fff;padding:12px max(3vw,16px) 14px}
+header.top .brand{font-weight:700;font-size:19px;margin:0 0 8px;color:#fff;text-decoration:none;display:block}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px 6px;align-items:center}
+nav.tabs a{color:#d9dcda;text-decoration:none;padding:8px 16px;border-radius:999px;font-size:17px;font-weight:500;min-height:42px;display:inline-flex;align-items:center}
+nav.tabs a.howto{border:1px solid #6d726f}
+nav.tabs a[aria-current=page]{background:#f3f3f1;color:#1d211f}
+#mode{width:42px;height:42px;border-radius:50%;border:1px solid #6d726f;background:none;color:#fff;cursor:pointer;display:inline-grid;place-items:center}
+main{max-width:1180px;margin:0 auto;padding:0 max(2.5vw,16px)}
+.page{display:none;padding:34px 0 10px}.page.on{display:block}
+.eyebrow{font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:0 0 12px}
+.eyebrow a{color:inherit}
+h1{font-size:clamp(36px,5vw,52px);line-height:1.05;font-weight:800;letter-spacing:-.01em;margin:0 0 12px;max-width:16ch}
+h1.wide{max-width:none}
+h2{font-size:22px;font-weight:700;margin:0 0 10px;line-height:1.25}
+h3{font-size:17px;font-weight:700;margin:0 0 6px}
+.lede{font-size:18px;color:var(--mute);max-width:72ch;margin:0 0 18px}
+.kpis{display:flex;flex-wrap:wrap;gap:6px 34px;margin:6px 0 20px}
+.kpi b{display:block;font-size:30px;font-weight:400;line-height:1.15}
+.kpi span{color:var(--mute);font-size:15px}
+.kpis.big{flex-direction:column;gap:12px}.kpis.big b{font-size:30px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.stack>*+*{margin-top:22px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:0 0 18px}
+.controls label{display:inline-flex;gap:8px;align-items:center;cursor:pointer;color:var(--mute);min-height:44px}
+input[type=search]{font:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:230px;min-height:44px}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--ink)}
+.mapwrap{position:relative}
+.mapwrap svg.map{display:block;width:100%;height:auto;touch-action:none}
+.zoom{position:absolute;right:4px;top:4px;display:flex;flex-direction:column;gap:8px}
+.zoom button{width:38px;height:38px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;cursor:pointer}
+.legend{list-style:none;padding:0;margin:14px 0 0;font-size:15px;color:var(--mute)}
+.legend li{display:flex;align-items:center;gap:10px;padding:3px 0}
+.legend li.row2{display:inline-flex;margin-right:18px}
+.legend button{all:unset;display:flex;align-items:center;gap:10px;cursor:pointer;padding:2px 0}
+.legend button[aria-pressed=true]{font-weight:700;color:var(--ink)}
+.sw{width:15px;height:15px;border-radius:3px;flex:none;display:inline-block}
+.dotk{border-radius:50%}
+.src{font-size:14px;color:var(--mute);margin:14px 0 0}
+.panel{max-height:720px;overflow:auto}
+.panel>p.sub{color:var(--mute);font-size:15px;margin:0 0 12px}
+.list{list-style:none;padding:0;margin:0}
+.list>li{border-top:1px solid var(--line);padding:12px 0}
+.list>li.click{cursor:pointer}.list>li.click:hover{background:var(--line2)}
+.list .t{font-weight:500}.list .meta{font-size:14px;color:var(--mute);margin-top:2px}
+.month{font-family:"IBM Plex Mono",monospace;font-weight:700;letter-spacing:.08em;font-size:14px;color:var(--mute);border-bottom:2px solid var(--line);padding:16px 0 6px;margin:0}
+.act{border:1px solid var(--line);border-left:4px solid var(--mor);border-radius:10px;padding:12px 16px;margin:12px 0;cursor:pointer}
+.act .stamp{font-weight:700;font-size:18px}.act .stamp small{font-weight:400;font-size:14px;letter-spacing:.06em;color:var(--mute);margin-left:6px}
+.act .place{font-weight:700;margin:2px 0 4px}
+.chip{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:1px 8px;border-radius:4px;margin:0 6px 4px 0;border:1px solid var(--line);color:var(--mute)}
+.chip.solid{color:#fff;border-color:transparent}
+.act .nm{font-family:"IBM Plex Mono",monospace;font-size:14px;color:var(--mute);margin:4px 0}
+.act p{margin:4px 0 0;font-size:15px}
+.pills{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+.pill{font:inherit;font-size:16px;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;cursor:pointer;min-height:44px}
+.pill .c{color:var(--mute);font-family:"IBM Plex Mono",monospace;font-size:14px}
+.pill[aria-pressed=false]{opacity:.45}
+.timeline{display:flex;align-items:center;gap:12px;margin:12px 0 6px;border-top:1px solid var(--line);padding-top:12px}
+.timeline.plain{border-top:0;padding-top:0}
+.play{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;flex:none;font-size:11px}
+.play.bigp{width:44px;height:44px;background:#1d211f;color:#fff;border:0;font-size:14px}
+input[type=range]{flex:1;accent-color:var(--ink)}
+.timeline output{font-family:"IBM Plex Mono",monospace;color:var(--mute);white-space:nowrap;font-size:15px}
+.stat{font-size:16px;margin:4px 0 12px}.stat b{font-family:"IBM Plex Mono",monospace}
+.cardhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.cardhead a{font-weight:600}
+.chartimg img{max-width:100%;height:auto;display:block}
+.caption{color:var(--mute);margin:12px 0 0}
+.tbl{width:100%;border-collapse:collapse;font-size:16px}
+.tbl th{font-size:14px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
+.tbl th.n,.tbl td.n{text-align:right}
+.tbl th.sorted{color:var(--ink)}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--line)}
+.tbl td.n{font-size:15px;white-space:nowrap}
+.scroll{overflow-x:auto}
+.q{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1px solid var(--soft);font-size:11px;margin-left:6px;cursor:help;position:relative;letter-spacing:0;vertical-align:1px;text-transform:none}
+.q:hover::after,.q:focus::after{content:attr(data-d);position:absolute;top:22px;left:-110px;width:240px;white-space:normal;background:var(--ink);color:var(--bg);font:400 13px/1.45 "Public Sans",sans-serif;padding:8px 10px;border-radius:8px;z-index:40;text-align:left}
+.mix{display:flex;height:10px;width:90px;border-radius:2px;overflow:hidden}
+.note{color:var(--mute);font-size:15px;margin:12px 0 0}
+.nextrow{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin:34px 0}
+.nextrow .prev{color:var(--mute);text-decoration:none;font-size:15px}
+.next{background:#1d211f;color:#fff;border-radius:12px;padding:18px 22px;text-decoration:none;max-width:460px;display:block}
+.next .eyebrow{color:#cfd3d0;font-weight:700;margin:0 0 4px}
+.next b{font-size:24px;display:block;line-height:1.2}
+.next span{color:#d4d8d5;font-size:15px}
+.notes{background:var(--line2);border-radius:4px;padding:16px 20px;color:var(--mute);font-size:15px;margin:30px 0 30px}
+.notes p{margin:0 0 10px}
+.tip{position:fixed;pointer-events:none;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:8px 10px;border-radius:8px;font-size:14px;max-width:270px;z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.15);display:none}
+.side{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:22px}
+.side2{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);gap:26px}
+@media(max-width:860px){.side,.side2{grid-template-columns:minmax(0,1fr)}}
+.bars .r{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px;align-items:center;font-size:12px;color:var(--mute)}
+.bars .r span:first-child{text-align:right}
+.bars .b{height:6px;background:#9a9a9a;border-radius:3px;display:inline-block;vertical-align:middle;margin-right:6px}
+.fig{position:relative}.fig svg{display:block;width:100%;font-family:'Public Sans',system-ui,sans-serif}svg text{font-family:'Public Sans',system-ui,sans-serif}
+.cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+@media(max-width:700px){.cols2{grid-template-columns:minmax(0,1fr)}}
+.caveat{border:1px dashed var(--line);border-radius:8px;padding:12px 16px;color:var(--mute);margin:18px 0 0}
+.shows p{border-left:4px solid var(--u25);padding:2px 0 2px 14px;margin:0 0 16px}
+.model{background:var(--line2);border-radius:10px;padding:18px 20px;margin-top:22px}
+.model table{border-collapse:collapse;width:100%;font-size:15px}.model td{padding:8px 10px;border-top:1px solid var(--line);vertical-align:top}
+.model td:first-child{font-family:"IBM Plex Mono",monospace;white-space:nowrap;width:34%}
+.model .eq{font-family:"IBM Plex Mono",monospace;font-size:16px;margin:4px 0 12px;line-height:1.8}
+ul.bul{padding-left:20px}ul.bul li{margin-bottom:12px}
+.subhead{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
+/* howto */
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 24px}
+.toc a{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:14px;color:var(--ink);text-decoration:none;background:var(--card)}
+.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+.steps>li{counter-increment:s;display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px;padding:10px 0}
+.steps>li::before{content:counter(s);width:26px;height:26px;border-radius:50%;background:#1d211f;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700;margin-top:2px}
+.steps p{margin:2px 0 0}
+code{font-family:"IBM Plex Mono",monospace;font-size:.88em;background:var(--line2);padding:1px 5px;border-radius:4px}
+.tipbox{background:var(--line2);border-left:4px solid var(--ink);padding:10px 14px;margin:14px 0}
+.prompt{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0;background:var(--card)}
+.prompt .n{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-size:13px;font-weight:700}
+.prompt .p{font-family:"IBM Plex Mono",monospace;font-size:15px;white-space:pre-line}
+.prompt small{display:block;color:var(--mute);font-size:13px;margin-top:6px}
+.optbox{background:var(--line2);border-radius:12px;padding:16px;margin:20px 0}
+.optbox .eyebrow{font-weight:700}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:760px){.three{grid-template-columns:minmax(0,1fr)}}
+.three>div{border:1px solid var(--line);border-radius:10px;padding:14px}
+.three .eyebrow{font-size:12px;margin:0}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;font-size:13px}
+@media(max-width:860px){.flow{grid-template-columns:minmax(0,1fr)}}
+.flow .hd{color:#fff;font-weight:700;border-radius:8px;padding:6px 10px;margin-bottom:8px}
+.flow .hd small{font-family:"IBM Plex Mono",monospace;font-weight:400;opacity:.8;margin-left:4px}
+.flow .bx{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px;background:var(--card);cursor:help}
+.flow .bx .k{font-family:"IBM Plex Mono",monospace;color:var(--soft);font-size:12px}
+.flow .bx i{display:block;color:var(--soft);font-size:12px;margin-top:4px}
+.loop{display:flex;gap:10px;align-items:center;background:#1d211f;color:#fff;border-radius:10px;padding:12px 16px;margin-top:12px;font-size:14px}
+.task{background:#1d211f;color:#e8ebe9;border-radius:12px;padding:18px 20px;font-size:14px}
+.task .eyebrow{color:#cfd3d0}
+.task pre{white-space:pre-wrap;font-family:"IBM Plex Mono",monospace;font-size:13px;margin:12px 0 0;color:#e8ebe9}
+.reltbl td:first-child{font-weight:600;white-space:nowrap}
+@media(max-width:600px){header.top{position:static}html{scroll-padding-top:10px}h1{font-size:34px}.kpi b{font-size:26px}.tbl{font-size:14px}.tbl td,.tbl th{padding:8px 6px}.reltbl td:first-child{white-space:normal}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#operating">U.S. Data Center Atlas</a>
+  <nav class="tabs" aria-label="Pages">
+    <a href="#operating">Operating data centers</a>
+    <a href="#restrictions">Local restrictions</a>
+    <a href="#backlash">Backlash next door</a>
+    <a href="#howto" class="howto">How Claude built this site</a>
+    <button id="mode" aria-label="Switch to dark mode" title="Dark mode"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+  </nav>
+</header>
+<main>
+
+<!-- ============ PAGE 1 ============ -->
+<section class="page" data-page="operating">
+  <p class="eyebrow">Operating facilities · Source: <a href="https://www.fractracker.org/data-centers/">FracTracker Alliance</a></p>
+  <h1>Where operating data centers are located</h1>
+  <p class="lede">Each dot is an operating data center tracked by FracTracker. Orange dots are sites where FracTracker reports community pushback; blue dots have none reported. Bigger dots are larger facilities, and a dashed outline means the exact location is less certain. Scroll or use the buttons to zoom into clusters, and click a dot for its details.</p>
+  <div class="kpis" id="op-kpis"></div>
+  <div class="controls">
+    <label style="color:var(--ink)">Search <input type="search" id="op-search" placeholder="Name, operator, city"></label>
+    <label><input type="checkbox" id="op-pb"> Only sites with community pushback</label>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="mapwrap"><svg class="map" id="op-map" viewBox="0 0 975 610" role="img" aria-label="Map of operating data centers"></svg>
+        <div class="zoom"><button data-z="in" aria-label="Zoom in">+</button><button data-z="out" aria-label="Zoom out">−</button><button data-z="reset" aria-label="Reset zoom">↺</button></div></div>
+      <ul class="legend" id="op-legend"></ul>
+      <p class="src">Source: <a href="https://www.fractracker.org/data-centers/">FracTracker Alliance, Data Centers Identified by FracTracker Alliance</a></p>
+    </div>
+    <div class="card panel" id="op-panel" aria-live="polite"></div>
+  </div>
+  <div class="card" style="margin-top:22px">
+    <h2>By state</h2>
+    <div class="scroll"><table class="tbl" id="op-table"></table></div>
+    <p class="src">Source: <a href="https://www.fractracker.org/data-centers/">FracTracker Alliance, Data Centers Identified by FracTracker Alliance</a></p>
+    <p class="note" id="op-mwnote"></p>
+  </div>
+  <div class="nextrow"><a class="prev" href="#backlash">← Previous: Backlash next door</a>
+    <a class="next" href="#restrictions"><p class="eyebrow">Next · 2 of 3</p><b>Local restrictions →</b><span>Where communities are saying no: local moratoria, bans and zoning rules.</span></a></div>
+  <div class="notes" id="op-notes"></div>
+</section>
+
+<!-- ============ PAGE 2 ============ -->
+<section class="page" data-page="restrictions">
+  <p class="eyebrow">Local government action · Passed or enacted · Source: <a href="https://www.datacenterpolicy.com/">Data Center Policy Database</a></p>
+  <h1>Counties with local data center moratoria, bans and zoning rules</h1>
+  <p class="lede">Each shaded county has at least one city, town, township or county government that passed a data center moratorium, ban, or zoning/siting rule. Click a county to see what was passed and where it came from.</p>
+  <div class="kpis" id="rs-kpis"></div>
+  <div class="pills" id="rs-pills"></div>
+  <div class="controls"><label><input type="checkbox" id="rs-hideexp"> Hide moratoria that have expired</label></div>
+  <div class="grid2">
+    <div class="card">
+      <div class="mapwrap"><svg class="map" id="rs-map" viewBox="0 0 975 610" role="img" aria-label="County map of local data center restrictions"></svg>
+        <div class="zoom"><button data-z="in" aria-label="Zoom in">+</button><button data-z="out" aria-label="Zoom out">−</button><button data-z="reset" aria-label="Reset zoom">↺</button></div></div>
+      <ul class="legend" id="rs-legend"></ul>
+      <div class="timeline"><button class="play" id="rs-play" aria-label="Play timeline">▶</button><input type="range" id="rs-month" aria-label="Month"><output id="rs-month-out"></output></div>
+      <p class="stat" id="rs-stat"></p>
+      <p class="src">Source: <a href="https://www.datacenterpolicy.com/">The Data Center Policy Database</a> (Bridges et al., 2026)</p>
+    </div>
+    <div class="card panel" id="rs-panel" aria-live="polite"></div>
+  </div>
+  <div class="card" style="margin-top:22px" id="chart-dw">
+    <div class="cardhead"><h2>Local actions passed per year</h2><a id="dw-link" href="#" target="_blank" rel="noopener">Open interactive chart</a></div>
+    <div class="chartimg"></div>
+    <p class="caption">Chart made with Datawrapper. It shows all states and policy types; the map filters above don't change it.</p>
+  </div>
+  <div class="card" style="margin-top:22px" id="chart-fl">
+    <div class="cardhead"><h2>Local actions by state and type</h2><a href="https://public.flourish.studio/visualisation/31064887/" target="_blank" rel="noopener">Open interactive treemap in Flourish</a></div>
+    <div class="chartimg"></div>
+    <p class="caption">Screenshot of the Flourish treemap (captured Nov 27, 2026). It shows all 469 passed or enacted local policies; the map filters above don't change it. Open it in Flourish to hover for counts.</p>
+  </div>
+  <div class="card" style="margin-top:22px">
+    <h2>By state</h2>
+    <div class="scroll"><table class="tbl" id="rs-table"></table></div>
+    <p class="src">Source: <a href="https://www.datacenterpolicy.com/">The Data Center Policy Database</a> (Bridges et al., 2026)</p>
+  </div>
+  <div class="nextrow"><a class="prev" href="#operating">← Previous: Operating data centers</a>
+    <a class="next" href="#backlash"><p class="eyebrow">Next · 3 of 3</p><b>Backlash next door →</b><span>What sparks a restriction: the next proposal, not the data center already there.</span></a></div>
+  <div class="notes" id="rs-notes"></div>
+</section>
+
+<!-- ============ PAGE 3 ============ -->
+<section class="page" data-page="backlash">
+  <p class="eyebrow">Distance and timing analysis · Local restrictions vs. data centers</p>
+  <h1 class="wide">Backlash next door</h1>
+  <p class="lede">The fight over data centers started in the towns that already host them. In 2026 it broke out of those hubs: most new restrictions now come from places 50 or more miles from any operating data center, and they usually follow a proposal landing nearby.</p>
+  <div class="kpis big" id="bk-kpis"></div>
+
+  <div class="card stack" style="margin-top:8px">
+    <div><h2>The movement started next door and is fanning out</h2>
+    <p class="lede" style="font-size:17px;margin:0">Each shaded circle is the area within 25 miles of an operating data center. A <b>hub</b> is a group of operating data centers chained together so that every site is within 25 miles of at least one other site in the group. A <b>big hub</b> is one with 12 or more operating sites. Eight qualify, shown in the chart.</p>
+    <div class="timeline plain"><button class="play" id="bk1-play" aria-label="Play">▶</button><input type="range" id="bk1-month" aria-label="Month"><output id="bk1-out"></output></div>
+    <p class="stat" id="bk1-stat"></p></div>
+    <div class="side">
+      <div><div class="card" style="padding:8px"><svg class="map" id="bk1-map" viewBox="0 0 975 610" role="img" aria-label="Map of restrictions by distance to nearest operating data center"></svg></div>
+        <ul class="legend">
+          <li><span class="sw dotk" style="background:var(--u25)"></span>Under 25 mi from an operating site</li>
+          <li><span class="sw dotk" style="background:var(--b25)"></span>25–50 mi from an operating site</li>
+          <li><span class="sw dotk" style="background:var(--b50)"></span>50–100 mi from an operating site</li>
+          <li><span class="sw dotk" style="background:var(--o100)"></span>100+ mi from an operating site</li>
+          <li><span class="sw dotk" style="background:#cfcfcf"></span>25-mile zone around an operating site</li></ul>
+        <p class="src">Sources: <a href="https://www.fractracker.org/data-centers/">FracTracker Alliance</a> (operating sites and proposals); <a href="https://www.datacenterpolicy.com/">The Data Center Policy Database</a> (local restrictions)</p></div>
+      <div><h3 style="font-size:15px">Big hubs: operating data centers</h3><div class="bars" id="bk-hubbars"></div>
+        <h3 style="font-size:15px;margin-top:22px">Restrictions passed per quarter</h3><div class="fig" id="bk-q"><svg></svg></div>
+        <p class="note">Restrictions passed each quarter, stacked by distance to the nearest operating data center. Numbers on top are quarterly totals.</p></div>
+    </div>
+  </div>
+
+  <div class="card stack" style="margin-top:22px">
+    <div><h2>Proposals come first, then restrictions</h2>
+    <p class="lede" style="font-size:17px;margin:0">Orange diamonds are proposed data center projects, shown from the month FracTracker first logged them. Restrictions follow. When a restriction comes after a proposal within 25 miles, an orange line connects them.</p></div>
+    <div class="side2">
+      <div id="bk2-text"></div>
+      <div><div class="timeline plain"><button class="play bigp" id="bk2-play" aria-label="Play">▶</button><input type="range" id="bk2-month" aria-label="Month"><output id="bk2-out" style="font-size:17px;color:var(--ink)"></output></div>
+        <p class="stat" id="bk2-stat"></p>
+        <div class="card" style="padding:8px"><svg class="map" id="bk2-map" viewBox="0 0 975 610" role="img" aria-label="Map of proposals and the restrictions that followed"></svg></div>
+        <ul class="legend">
+          <li class="row2"><svg width="16" height="16"><path d="M8 2 L14 8 L8 14 L2 8Z" fill="none" stroke="var(--prop)" stroke-width="2"/></svg>Proposed project</li>
+          <li class="row2"><span class="sw dotk" style="background:var(--u25)"></span>Restriction after a nearby proposal</li>
+          <li><span class="sw dotk" style="background:#9a9a9a"></span>Restriction with no earlier proposal within 25 mi</li>
+          <li class="row2"><span style="width:18px;height:3px;background:var(--prop);display:inline-block"></span>Proposal it followed</li>
+          <li class="row2"><svg width="18" height="18"><circle cx="9" cy="9" r="7" fill="#9a9a9a" stroke="#111" stroke-width="2"/></svg>Far from any operating or proposed site</li></ul>
+        <p class="src">Sources: <a href="https://www.fractracker.org/data-centers/">FracTracker Alliance</a> (operating sites and proposals); <a href="https://www.datacenterpolicy.com/">The Data Center Policy Database</a> (local restrictions)</p></div>
+    </div>
+    <div class="cols2 subhead" id="bk-outliers"></div>
+    <div class="caveat"><b style="color:var(--ink)">Caveat:</b> some outliers may be caused by incomplete or inaccurate data rather than real distance. <a href="https://www.fractracker.org/data-centers/">FracTracker Alliance</a>’s list is still being built: it shows no operating data centers in Florida, Kansas or Utah and only one in Michigan, so restrictions there can look farther from data centers than they are. Proposals that were logged late, placed at the wrong location, or never logged would have the same effect.</div>
+  </div>
+
+  <div class="card" style="margin-top:22px">
+    <h2>By state: proposals track restrictions more closely than existing hubs</h2>
+    <p class="lede" style="font-size:17px">Each dot is a state. Both charts share the same vertical axis: local restrictions passed. Both axes use a log scale (each gridline is roughly 3× the one before) so small states aren’t squeezed into a corner by Virginia. The dashed line shows the overall trend. The <b>match score</b> in each chart says how closely the states line up: 1 would mean the state with more data centers (or proposals) always has more restrictions, 0 would mean no relationship at all.</p>
+    <div class="cols2"><div class="fig" id="bk-sc1"><svg></svg></div><div class="fig" id="bk-sc2"><svg></svg></div></div>
+  </div>
+
+  <div class="card" style="margin-top:22px">
+    <h2>Holding the other constant, only proposals predict restrictions</h2>
+    <p class="lede" style="font-size:17px" id="bk-forest-lede"></p>
+    <div class="side" style="align-items:center;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)"><div class="fig" id="bk-forest"><svg></svg></div><div id="bk-forest-notes" style="border-left:1px solid var(--line);padding-left:18px"></div></div>
+    <div class="model" id="bk-model"></div>
+  </div>
+
+  <div class="card shows" style="margin-top:22px"><h2>What this shows</h2><div id="bk-shows"></div></div>
+  <div class="card" style="margin-top:22px"><h2>How this was measured</h2><p id="bk-measured" style="color:var(--mute);margin:0"></p></div>
+  <div class="nextrow"><a class="prev" href="#restrictions">← Previous: Local restrictions</a>
+    <a class="next" href="#operating"><p class="eyebrow">Back to the start · 1 of 3</p><b>Operating data centers →</b><span>Where the industry’s installed base sits, and where neighbors have pushed back.</span></a></div>
+  <div class="notes" id="bk-notes"></div>
+</section>
+
+<!-- ============ PAGE 4 ============ -->
+<section class="page" data-page="howto"><div id="howto-body"></div><div class="notes" id="hw-notes"></div></section>
+</main>
+<div class="tip" id="tip" role="tooltip"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script src="howto.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
